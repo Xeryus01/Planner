@@ -23,6 +23,22 @@ Setiap perubahan tersimpan sebagai commit pada `data.json`. Aplikasi membaca ula
 - Endpoint baca data dapat diakses publik. Endpoint tulis memerlukan `SYNC_PASSWORD`; siapa pun yang memilikinya dapat mengubah file dan membuat commit ke repository. Jangan bagikan kata sandi itu secara publik.
 - Karena `config.js` dikirim ke browser, `SECRET` bukan tempat menyimpan token atau kata sandi rahasia. Ekspor JSON tetap disarankan sebagai cadangan.
 
+## Pembaruan November 2026
+
+Perbaikan:
+- **Sinkron tidak lagi menimpa perangkat lain.** API mengirim `sha` `data.json` saat dibaca (`X-Data-Sha`) dan memakai sha itu saat menulis (`X-Base-Sha`). Jika perangkat lain sudah menyimpan lebih dulu, GitHub menolak (409) dan aplikasi menggabung ulang lalu mencoba lagi.
+- Hanya satu sinkronisasi berjalan sekaligus (timer, fokus, dan simpan tidak lagi bertabrakan).
+- Tanggal dibaca sebagai waktu lokal: **Tambah hari** tidak lagi menghasilkan tanggal yang sama dengan hari sebelumnya di zona WIB/WITA/WIT; nama file ekspor memakai tanggal lokal.
+- Perangkat tanpa kata sandi tidak lagi berstatus "Gagal sinkron" terus-menerus: data tetap terbaca, dan status **Perlu kata sandi** muncul hanya jika ada perubahan yang belum terkirim. Status **Luring** saat tidak ada koneksi; sinkron otomatis saat kembali online.
+- Tanggal selesai yang lebih awal dari tanggal mulai otomatis disamakan; ikon sendiri disaring menjadi satu emoji; hapus ganda tidak lagi menghapus item lain.
+
+Fitur baru:
+- Catatan per item bisa diisi di mode Ubah (tampil di bawah item di mode baca).
+- **Duplikat rencana** dan **Kosongkan centang** (dengan Urungkan) di mode Ubah — berguna untuk daftar bawaan yang dipakai berulang.
+- "Berikutnya" di kartu beranda beralih ke kegiatan jadwal setelah checklist beres.
+- Impor menerima ekspor biasa maupun salinan `data.json` terenkripsi.
+- Bisa dipasang sebagai aplikasi (PWA) dan tetap terbuka tanpa koneksi (`manifest.webmanifest`, `sw.js`, ikon).
+
 ## Pembaruan UI/UX
 
 - Kartu rencana menampilkan langkah berikutnya; jadwal memakai garis waktu dengan penanda hari ini.

@@ -81,6 +81,8 @@ module.exports = async function handler(req, res) {
       var file = await githubFile(config, 'GET');
       if (!file.content || file.encoding !== 'base64') return sendError(res, 502, 'GitHub returned an unsupported data.json format.');
       var data = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+      // sha dipakai klien sebagai dasar penulisan berikutnya (cegah menimpa perubahan perangkat lain).
+      if (file.sha) res.setHeader('X-Data-Sha', file.sha);
       return res.status(200).json(data);
     } catch (e) {
       return sendError(res, e.status || 502, e.message || 'Unable to read data.json from GitHub.');
@@ -104,8 +106,12 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    var current = await githubFile(config, 'GET');
-    var updated = await githubFile(config, 'PUT', payload, current.sha);
+    // Jika klien mengirim sha yang menjadi dasar penggabungannya, pakai sha itu:
+    // GitHub menolak (409) bila file sudah diubah perangkat lain, lalu klien menggabung ulang.
+    var baseSha = String(req.headers['x-base-sha'] || '');
+    var sha = /^[0-9a-f]{40}$/i.test(baseSha) ? baseSha : (await githubFile(config, 'GET')).sha;
+    var updated = await githubFile(config, 'PUT', payload, sha);
+    if (updated.content && updated.content.sha) res.setHeader('X-Data-Sha', updated.content.sha);
     return res.status(200).json({ ok: true, commit: updated.commit && updated.commit.sha });
   } catch (e) {
     return sendError(res, e.status || 502, e.message || 'Unable to save data.json to GitHub.');
