@@ -4,18 +4,16 @@ Aplikasi HTML, CSS, dan JavaScript tanpa framework. Di Vercel, API serverless me
 
 ## Deploy ke Vercel
 
-1. Hubungkan project Vercel ke repository ini (branch kode: `main`).
-2. Buat GitHub fine-grained personal access token untuk repository ini dengan izin **Contents: Read and write**. Jangan masukkan token ke file project.
-3. Di Vercel, buka **Project → Settings → Environment Variables** dan tambahkan:
-   - `GITHUB_TOKEN`: token dari langkah 2.
-   - `SYNC_PASSWORD`: kata sandi keluarga yang panjang dan acak. Kata sandi ini sekaligus menjadi **kunci enkripsi** data, jadi jangan diganti setelah dipakai (data lama tidak akan terbuka).
-4. Opsional: `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` (kode, default `main`), `GITHUB_DATA_BRANCH` (data, default `data`).
-5. Redeploy. Di tiap perangkat, buka aplikasi dan masukkan kata sandi keluarga di layar **Buka rencana keluarga**.
+Aplikasi langsung jalan tanpa pengaturan tambahan. Yang dibutuhkan hanya `GITHUB_TOKEN` di Vercel (fine-grained token repository ini, izin **Contents: Read and write**).
+
+- **Kata sandi bawaan: `28122025`.** Semua perangkat otomatis memakainya untuk membuka dan mengenkripsi data, tanpa layar kata sandi.
+- Opsional, bila ingin lebih aman: atur `SYNC_PASSWORD` di Vercel, lalu masukkan nilai yang sama di menu **Sinkronisasi** di setiap perangkat. Semua perangkat harus memakai kata sandi yang sama, karena kata sandi ini juga kunci enkripsi.
+- Opsional: `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` (kode, default `main`), `GITHUB_DATA_BRANCH` (data, default `data`).
 
 ## Cara data disimpan
 
 - **Branch `data`.** `data.json` dan foto (`images/*.json`) disimpan di branch `data`, bukan `main`. Branch dibuat otomatis dari `main` pada penyimpanan pertama. `vercel.json` mematikan deploy untuk branch ini, jadi mencentang item tidak lagi memicu deploy.
-- **Enkripsi dari kata sandi.** Data dan foto dienkripsi di perangkat (AES-GCM, kunci PBKDF2 310 ribu putaran dari kata sandi keluarga, garam acak). GitHub dan server hanya melihat teks acak. Baca dan tulis API sama-sama memerlukan kata sandi.
+- **Enkripsi dari kata sandi.** Data dan foto dienkripsi di perangkat (AES-GCM, kunci PBKDF2 310 ribu putaran dari kata sandi, garam acak). Baca dan tulis API sama-sama memerlukan kata sandi. Selama kata sandi bawaan `28122025` dipakai, siapa pun yang membaca kode ini bisa membuka data; ganti kata sandi atau jadikan repository private bila datanya sensitif.
 - **Migrasi otomatis.** Data lama (format v1 dengan kunci tetap di `config.js` lama) dibaca sekali dari `main`, lalu disimpan ulang sebagai v2 di branch `data`.
 - **Penggabungan per item.** Setiap bagian, hari, item, dan kegiatan punya stempel waktu sendiri; penghapusan dicatat. Dua perangkat yang mengubah item berbeda pada rencana yang sama sama-sama selamat. Penulisan memakai `sha` file sehingga tidak menimpa perubahan perangkat lain.
 - **Status buka/tutup bagian** hanya disimpan di perangkat masing-masing.

@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var KEY = 'perencana:v2', PW = 'perencana:sync-password', API = '/api/data';
+var KEY = 'perencana:v2', PW = 'perencana:pw', API = '/api/data';
 var $ = function (s) { return document.querySelector(s); }, app = $('#app');
 var COL = { teal: '#0e7490', blue: '#2563eb', indigo: '#4f46e5', violet: '#7c3aed', fuchsia: '#c026d3', rose: '#e11d48', orange: '#ea580c', amber: '#d99a06', lime: '#65a30d', green: '#16a34a', emerald: '#059669', slate: '#475569' };
 var NAMES = { teal: 'Laut', blue: 'Biru', indigo: 'Indigo', violet: 'Ungu', fuchsia: 'Magenta', rose: 'Mawar', orange: 'Jingga', amber: 'Kuning', lime: 'Limau', green: 'Hijau', emerald: 'Zamrud', slate: 'Abu' };
@@ -15,7 +15,10 @@ var TPL = {
 var LBL = { off: 'Lokal', busy: 'Menyinkronkan…', ok: 'Tersinkron', err: 'Gagal sinkron', ro: 'Perlu kata sandi', net: 'Luring' };
 var HINT = { ro: 'Perubahan baru tersimpan di perangkat ini saja. Masukkan kata sandi sinkronisasi untuk mengirimnya ke semua perangkat.' };
 var S = { plans: [], del: {} }, cur = null, tab = 'c', edit = false, st = 'off', serr = '', undo = null, sure = false, msg = '', panel = false, timer = null, snT = null, sT = null;
-var syncPassword = localStorage.getItem(PW) || '';
+/* Kata sandi bawaan 28122025: aplikasi langsung jalan di semua perangkat tanpa pengaturan.
+   Bisa diganti di Sinkronisasi (dan SYNC_PASSWORD di Vercel) bila ingin lebih aman. */
+var DEFAULT_PW = '28122025';
+var syncPassword = localStorage.getItem(PW) || DEFAULT_PW;
 var hideDone = false, lastFocus = null, gotoTop = false, booting = true, locked = false;
 // Bagian terbuka/tertutup hanya disimpan di perangkat ini (tidak ikut sinkron, supaya tidak saling timpa).
 var OPENK = 'perencana:open', openState = {}; try { openState = JSON.parse(localStorage.getItem(OPENK)) || {}; } catch (e) {}
@@ -481,7 +484,7 @@ function reorderContent(type, parent, fromId, toId, after) {
 }
 function sheet() {
   var el = $('#sheet'); if (det) return detailSheet(); if (!panel) { el.innerHTML = ''; return; }
-  var h = '<div class="sheet" data-a="close"><div class="box" role="dialog" aria-modal="true" aria-labelledby="sh-t">' + holes(9) + '<div class="box-body"><h2 id="sh-t">Sinkronisasi</h2><p class="sh-status" role="status">' + '<span class="dot ' + st + '"></span><b id="sh-st">' + esc(stText()) + '</b></p><p>Rencana dienkripsi di perangkat ini dengan kata sandi keluarga, lalu disimpan ke GitHub. Semua perangkat dengan kata sandi yang sama bisa membukanya.</p><form id="sync-form" autocomplete="on"><label class="fl">Kata sandi keluarga<input type="password" name="syncpw" autocomplete="current-password" placeholder="' + (syncPassword ? 'Tersimpan di perangkat ini' : 'Sama dengan SYNC_PASSWORD di Vercel') + '"></label><button class="btn pri wide" type="submit">Simpan &amp; sinkron</button></form>';
+  var h = '<div class="sheet" data-a="close"><div class="box" role="dialog" aria-modal="true" aria-labelledby="sh-t">' + holes(9) + '<div class="box-body"><h2 id="sh-t">Sinkronisasi</h2><p class="sh-status" role="status">' + '<span class="dot ' + st + '"></span><b id="sh-st">' + esc(stText()) + '</b></p><p>Rencana dienkripsi di perangkat ini dengan kata sandi keluarga, lalu disimpan ke GitHub. Semua perangkat dengan kata sandi yang sama bisa membukanya. Kosongkan untuk memakai kata sandi bawaan.</p><form id="sync-form" autocomplete="on"><label class="fl">Kata sandi keluarga<input type="password" name="syncpw" autocomplete="current-password" placeholder="' + (localStorage.getItem(PW) ? 'Tersimpan di perangkat ini' : 'Memakai kata sandi bawaan') + '"></label><button class="btn pri wide" type="submit">Simpan &amp; sinkron</button></form>';
   if (msg) h += '<p class="m" role="status">' + esc(msg) + '</p>';
   h += '<div class="tools"><button class="btn" data-a="sync">Sinkron sekarang</button><button class="btn" data-a="exp">Ekspor JSON</button><button class="btn" data-a="imp">Impor JSON</button></div><button class="btn wide" data-a="close">Tutup</button></div></div></div>';
   el.innerHTML = h;
@@ -856,13 +859,13 @@ document.addEventListener('submit', function (e) {
     var upw = e.target.elements.pw.value;
     if (!upw) return;
     syncPassword = upw; localStorage.setItem(PW, upw); locked = false; serr = ''; booting = true; render();
-    sync().then(function () { booting = false; if (st === 'err' && !S.plans.length) { locked = true; localStorage.removeItem(PW); syncPassword = ''; } render(); });
+    sync().then(function () { booting = false; if (st === 'err' && !S.plans.length) { locked = true; localStorage.removeItem(PW); syncPassword = DEFAULT_PW; } render(); });
     return;
   }
   if (e.target.id !== 'sync-form') return;
   e.preventDefault();
   var pw = e.target.querySelector('[name="syncpw"]').value;
-  if (!pw.trim()) { msg = 'Masukkan kata sandi sinkronisasi.'; return sheet(); }
+  if (!pw.trim()) { localStorage.removeItem(PW); syncPassword = DEFAULT_PW; msg = 'Memakai kata sandi bawaan.'; sheet(); sync(); return; }
   syncPassword = pw; localStorage.setItem(PW, syncPassword); msg = 'Kata sandi tersimpan di perangkat ini.'; sheet(); sync();
 });
 document.addEventListener('click', function (e) {
@@ -988,7 +991,7 @@ setInterval(again, 20000); document.addEventListener('visibilitychange', again);
   var d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   S = { plans: ((d && Array.isArray(d.plans) && d.plans) || []).map(norm), del: (d && d.del) || {} };
   // Perangkat baru tanpa kata sandi dan tanpa data tersimpan: tampilkan layar buka kunci.
-  locked = !syncPassword && !S.plans.length;
+  locked = false;
   if (locked) booting = false;
   render();
   if (!locked) sync().then(function () { booting = false; render(); });
