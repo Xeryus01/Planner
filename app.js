@@ -12,8 +12,8 @@ var TPL = {
   acara: [['Persiapan', 'Tentukan tanggal dan tempat', 'Anggaran dan penanggung jawab'], ['Tamu dan undangan', 'Daftar tamu', 'Kirim undangan'], ['Hari H', 'Cek perlengkapan', 'Dokumentasi'], ['Setelah acara', 'Ucapan terima kasih', 'Bayar sisa tagihan']],
   pindahan: [['Sebelum pindah', 'Cari jasa angkut', 'Ubah alamat (bank, kantor, langganan)'], ['Packing', 'Kemas per ruangan dan beri label', 'Barang berharga dibawa sendiri'], ['Hari pindah', 'Cek meteran listrik dan air', 'Serah terima kunci'], ['Setelah pindah', 'Bongkar barang penting dulu', 'Lapor alamat baru']]
 };
-var LBL = { off: 'Lokal', busy: 'Menyinkronkan…', ok: 'Tersinkron', err: 'Gagal sinkron', ro: 'Perlu kata sandi', net: 'Luring' };
-var HINT = { ro: 'Perubahan baru tersimpan di perangkat ini saja. Masukkan kata sandi sinkronisasi untuk mengirimnya ke semua perangkat.' };
+var LBL = { off: 'Lokal', busy: 'Menyinkronkan…', ok: 'Tersinkron', err: 'Gagal sinkron', ro: 'Perlu kata sandi', net: 'Luring', cfg: 'Belum tersambung' };
+var HINT = { cfg: 'Penyimpanan online belum aktif karena GITHUB_TOKEN belum diatur di Vercel. Rencana tetap tampil dan perubahan tersimpan di perangkat ini.', ro: 'Perubahan baru tersimpan di perangkat ini saja. Masukkan kata sandi sinkronisasi untuk mengirimnya ke semua perangkat.' };
 var S = { plans: [], del: {} }, cur = null, tab = 'c', edit = false, st = 'off', serr = '', undo = null, sure = false, msg = '', panel = false, timer = null, snT = null, sT = null;
 /* Kata sandi bawaan 28122025: aplikasi langsung jalan di semua perangkat tanpa pengaturan.
    Bisa diganti di Sinkronisasi (dan SYNC_PASSWORD di Vercel) bila ingin lebih aman. */
@@ -187,9 +187,9 @@ async function runSync() {
     if (e instanceof TypeError || (navigator.onLine === false)) { st = 'net'; serr = 'Tidak ada koneksi. Perubahan tetap tersimpan di perangkat ini dan dikirim saat online.'; }
     else {
       st = 'err';
-      if (errorMessage.indexOf('http 401') === 0) { serr = 'Kata sandi tidak cocok. Periksa lagi kata sandi keluarga Anda.'; locked = !S.plans.length; }
+      if (errorMessage.indexOf('http 401') === 0) serr = 'Kata sandi tidak cocok. Periksa lagi kata sandi di menu Sinkronisasi.';
       else if (errorMessage.indexOf('http 409') === 0) serr = 'Data sedang diubah perangkat lain. Coba sinkron lagi.';
-      else if (errorMessage.indexOf('GITHUB_TOKEN is not configured') !== -1) serr = 'GITHUB_TOKEN belum tersedia pada deployment Vercel. Atur untuk Production lalu redeploy.';
+      else if (errorMessage.indexOf('GITHUB_TOKEN is not configured') !== -1) { st = 'cfg'; serr = ''; }
       else serr = errorMessage;
     }
   }
@@ -204,6 +204,14 @@ function touch(p, e) {
   var t = now(); p.u = t;
   if (e === 'f') p.fu = t; else if (e) [].concat(e).forEach(function (x) { if (x) x.u = t; });
   saveLocal(); later();
+}
+
+async function loadBundled() {
+  try {
+    var r = await fetch('data.json', { cache: 'no-store' }); if (!r.ok) return;
+    var o = await open(await r.json());
+    if (o && Array.isArray(o.plans) && !S.plans.length) { S = { plans: o.plans.map(norm), del: o.del || {} }; saveLocal(); }
+  } catch (e) {}
 }
 
 /* ---------- tampilan ---------- */
@@ -994,7 +1002,10 @@ setInterval(again, 20000); document.addEventListener('visibilitychange', again);
   locked = false;
   if (locked) booting = false;
   render();
-  if (!locked) sync().then(function () { booting = false; render(); });
+  sync().then(function () {
+    // Sinkron gagal dan perangkat ini belum punya data: tampilkan salinan data.json yang ikut terpasang di situs.
+    if (!S.plans.length && st !== 'ok') return loadBundled();
+  }).then(function () { booting = false; render(); });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }

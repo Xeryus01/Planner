@@ -106,7 +106,7 @@ body.in-plan #app { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 .pill.ok::before, .dot.ok { background: var(--ok); }
 .pill.busy::before, .dot.busy { background: var(--ink-2); animation: blink 1s ease-in-out infinite alternate; }
 .pill.err::before, .dot.err { background: var(--red); }
-.pill.ro::before, .pill.net::before, .dot.ro, .dot.net { background: var(--warn); }
+.pill.ro::before, .pill.net::before, .pill.cfg::before, .dot.ro, .dot.net, .dot.cfg { background: var(--warn); }
 .pill.err { border-color: color-mix(in srgb, var(--red) 45%, var(--line)); color: var(--red); }
 @keyframes blink { to { opacity: .25; } }
 
