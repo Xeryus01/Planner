@@ -220,7 +220,7 @@ function styler(p) {
   var c = col(p), isKey = Object.keys(COL).some(function (k) { return COL[k] === c; });
   var h = '<section class="styler" aria-label="Tampilan rencana"><h2>Tampilan</h2><div class="srow"><span class="slabel" id="sl-col">Warna</span><div class="swatches" role="group" aria-labelledby="sl-col">';
   Object.keys(NAMES).forEach(function (k) { h += '<button class="sw' + (COL[k] === c ? ' on' : '') + '" data-a="color" data-v="' + k + '" style="--sw:' + COL[k] + '" aria-label="' + NAMES[k] + '" aria-pressed="' + (COL[k] === c) + '"></button>'; });
-  h += '<label class="sw custom' + (isKey ? '' : ' on') + '"><input type="color" data-f="color" value="' + c + '" aria-label="Warna sendiri"><span>Pilih</span></label></div></div>';
+  h += '<label class="sw custom' + (isKey ? '' : ' on') + '" style="--sw:' + c + '"><input type="color" data-f="color" value="' + c + '" aria-label="Warna sendiri"><span>Pilih</span></label></div></div>';
   h += '<div class="srow"><span class="slabel" id="sl-sty">Gaya sampul</span><div class="chips" role="group" aria-labelledby="sl-sty">';
   STYLES.forEach(function (x) { h += '<button class="chip-btn" data-a="style" data-v="' + x[0] + '" aria-pressed="' + ((p.style || 'gradient') === x[0]) + '">' + x[1] + '</button>'; });
   h += '</div></div><div class="srow"><span class="slabel" id="sl-ico">Ikon</span><div class="emojis" role="group" aria-labelledby="sl-ico">';
