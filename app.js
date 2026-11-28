@@ -13,7 +13,8 @@ var TPL = {
   acara: [['Persiapan', 'Tentukan tanggal dan tempat', 'Anggaran dan penanggung jawab'], ['Tamu dan undangan', 'Daftar tamu', 'Kirim undangan'], ['Hari H', 'Cek perlengkapan', 'Dokumentasi'], ['Setelah acara', 'Ucapan terima kasih', 'Bayar sisa tagihan']],
   pindahan: [['Sebelum pindah', 'Cari jasa angkut', 'Ubah alamat (bank, kantor, langganan)'], ['Packing', 'Kemas per ruangan dan beri label', 'Barang berharga dibawa sendiri'], ['Hari pindah', 'Cek meteran listrik dan air', 'Serah terima kunci'], ['Setelah pindah', 'Bongkar barang penting dulu', 'Lapor alamat baru']]
 };
-var LBL = { off: 'Lokal', busy: 'Menyinkronkan…', ok: 'Tersinkron', err: 'Gagal sinkron' };
+var LBL = { off: 'Lokal', busy: 'Menyinkronkan…', ok: 'Tersinkron', err: 'Gagal sinkron', ro: 'Perlu kata sandi', net: 'Luring' };
+var HINT = { ro: 'Perubahan baru tersimpan di perangkat ini saja. Masukkan kata sandi sinkronisasi untuk mengirimnya ke semua perangkat.' };
 var S = { plans: [], del: {} }, cur = null, tab = 'c', edit = false, st = 'off', serr = '', undo = null, sure = false, msg = '', panel = false, timer = null, snT = null, sT = null;
 var syncPassword = localStorage.getItem(PW) || '';
 var hideDone = false, lastFocus = null, gotoTop = false, booting = true;
@@ -41,12 +42,16 @@ function norm(p) {
   return p;
 }
 function prog(p) { var a = 0, d = 0; p.sections.forEach(function (s) { s.items.forEach(function (i) { a++; d += i.d; }); }); p.days.forEach(function (y) { y.stops.forEach(function (i) { a++; d += i.d; }); }); return [d, a, a ? Math.round(d / a * 100) : 0]; }
+/* Tanggal "YYYY-MM-DD" selalu dibaca sebagai tengah malam waktu lokal (bukan UTC),
+   supaya hitung mundur dan "Tambah hari" tidak bergeser sehari di WIB/WITA/WIT. */
+function pd(s) { return new Date(s + 'T00:00'); }
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function today() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
 function cd(p) {
-  if (!p.start) return ''; var t = new Date(); t.setHours(0, 0, 0, 0);
-  var s = new Date(p.start), e = new Date(p.end || p.start), n = Math.round((s - t) / 864e5);
+  if (!p.start) return ''; var t = today();
+  var s = pd(p.start), e = pd(p.end && p.end >= p.start ? p.end : p.start), n = Math.round((s - t) / 864e5);
   return n > 0 ? 'H-' + n : t <= e ? (n === 0 ? 'Hari ini' : 'Sedang berlangsung') : 'Selesai';
 }
-function fd(d) { return d ? new Date(d + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) : ''; }
 function ring(v, size) {
   var r = size / 2 - 6, c = 2 * Math.PI * r, h = size / 2;
   return '<svg class="ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' + v + ' persen selesai"><circle cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="var(--ring-track)" stroke-width="5"/><circle cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="var(--ring-line)" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c * (1 - v / 100) + '" transform="rotate(-90 ' + h + ' ' + h + ')"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="var(--ring-ink)" font-size="' + size / 3.7 + '" font-weight="700">' + v + '%</text></svg>';
@@ -80,7 +85,7 @@ async function req(url, o) {
     try { var body = await r.json(); detail = body.message || ''; } catch (e) {}
     throw new Error('http ' + r.status + (detail ? ': ' + detail : ''));
   }
-  return r.json();
+  return { sha: r.headers.get('X-Data-Sha') || '', data: await r.json() };
 }
 function merge(a, b) {
   var del = Object.assign({}, a.del || {});
@@ -93,13 +98,26 @@ function merge(a, b) {
 }
 function sig(d) { return JSON.stringify([(d.plans || []).map(function (p) { return [p.id, p.u || 0]; }), Object.keys(d.del || {}).sort().map(function (k) { return [k, d.del[k]]; })]); }
 function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-function pill() { document.querySelectorAll('.pill').forEach(function (e) { e.className = 'pill ' + st; e.textContent = LBL[st]; }); if (panel) { var sb = document.getElementById('sh-st'); if (sb) sb.textContent = LBL[st] + (st === 'err' ? ': ' + serr : ''); } }
-async function sync() {
+function stText() { var d = serr || HINT[st] || ''; return LBL[st] + (d ? ': ' + d : ''); }
+function pill() { document.querySelectorAll('.pill').forEach(function (e) { e.className = 'pill ' + st; e.textContent = LBL[st]; }); if (panel) { var sb = document.getElementById('sh-st'); if (sb) sb.textContent = stText(); } }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+/* Hanya satu sinkronisasi berjalan sekaligus. Pemicu lain (timer, fokus, simpan) saat sedang
+   sinkron cukup menandai "ulangi", sehingga tidak ada dua PUT yang saling bertabrakan. */
+var syncing = null, syncAgain = false;
+function sync() {
+  if (syncing) { syncAgain = true; return syncing; }
+  syncing = runSync().then(function () {
+    syncing = null;
+    if (syncAgain) { syncAgain = false; return sync(); }
+  });
+  return syncing;
+}
+async function runSync() {
   st = 'busy'; pill();
   try {
-    for (var attempt = 0; attempt < 3; attempt++) {
-      var rem = null;
-      try { rem = await open(await req(API)); }
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var rem = null, got;
+      try { got = await req(API); rem = await open(got.data); }
       catch (e) {
         if (e.name === 'OperationError') throw new Error('SECRET di config.js tidak cocok dengan data di GitHub');
         throw e;
@@ -107,18 +125,26 @@ async function sync() {
       var m = merge(S, rem || { plans: [], del: {} });
       if (sig(m) !== sig(S)) { S = m; saveLocal(); var a = document.activeElement; if (!(a && /INPUT|SELECT/.test(a.tagName))) render(); }
       if (!rem || sig(m) !== sig(rem)) {
-        try { await req(API, { method: 'PUT', body: JSON.stringify(await seal(m)) }); }
-        catch (e) { if (e.message.indexOf('http 409') === 0 && attempt < 2) continue; throw e; }
+        // Ada perubahan lokal yang belum di server. Tanpa kata sandi, cukup baca saja.
+        if (!syncPassword) { st = 'ro'; serr = ''; break; }
+        var headers = { 'Content-Type': 'application/json' };
+        if (got.sha) headers['X-Base-Sha'] = got.sha;
+        try { await req(API, { method: 'PUT', headers: headers, body: JSON.stringify(await seal(m)) }); }
+        catch (e) { if (e.message.indexOf('http 409') === 0 && attempt < 3) { await wait(400 * (attempt + 1)); continue; } throw e; }
       }
       st = 'ok'; serr = '';
       break;
     }
   } catch (e) {
-    st = 'err';
     var errorMessage = e.message || String(e);
-    if (errorMessage.indexOf('http 401') === 0) serr = 'Kata sandi sinkronisasi salah atau belum diatur pada perangkat ini.';
-    else if (errorMessage.indexOf('GITHUB_TOKEN is not configured') !== -1) serr = 'GITHUB_TOKEN belum tersedia pada deployment Vercel. Atur untuk Production lalu redeploy.';
-    else serr = errorMessage;
+    if (e instanceof TypeError || (navigator.onLine === false)) { st = 'net'; serr = 'Tidak ada koneksi. Perubahan tetap tersimpan di perangkat ini dan dikirim saat online.'; }
+    else {
+      st = 'err';
+      if (errorMessage.indexOf('http 401') === 0) serr = 'Kata sandi sinkronisasi salah atau belum diatur pada perangkat ini.';
+      else if (errorMessage.indexOf('http 409') === 0) serr = 'Data sedang diubah perangkat lain. Coba sinkron lagi.';
+      else if (errorMessage.indexOf('GITHUB_TOKEN is not configured') !== -1) serr = 'GITHUB_TOKEN belum tersedia pada deployment Vercel. Atur untuk Production lalu redeploy.';
+      else serr = errorMessage;
+    }
   }
   pill();
 }
@@ -150,12 +176,12 @@ function applyTheme(p) {
 }
 function remaining() { var n = 0; S.plans.forEach(function (p) { var q = prog(p); n += q[1] - q[0]; }); return n; }
 function featured() {
-  var t = new Date(); t.setHours(0, 0, 0, 0); var best = null;
+  var t = today(), best = null;
   if (S.plans.some(function (p) { return p.orderManual; })) {
     var first = S.plans[0];
-    return first && first.start && new Date(first.end || first.start) >= t ? first : null;
+    return first && first.start && pd(first.end || first.start) >= t ? first : null;
   }
-  S.plans.forEach(function (p) { if (!p.start) return; if (new Date(p.end || p.start) < t) return; if (!best || p.start < best.start) best = p; });
+  S.plans.forEach(function (p) { if (!p.start) return; if (pd(p.end || p.start) < t) return; if (!best || p.start < best.start) best = p; });
   return best;
 }
 function visiblePlanOrder() {
@@ -184,8 +210,8 @@ function cardHtml(p, q, reorderable) {
   return '<button class="home-plan card"' + drag + ' data-a="open" data-p="' + p.id + '" data-style="' + esc(p.style || 'gradient') + '" style="' + cover(p) + '"><div class="cover"><span class="em">' + esc(p.emoji) + '</span>' + (reorderable ? '<span class="drag-hint" aria-hidden="true">⠿</span>' : '') + '<span class="cd">' + esc(cd(p) || 'Tanpa tanggal') + '</span><div class="cring">' + ring(q[2], 56) + '</div></div><div class="card-main"><h3>' + esc(p.title) + '</h3>' + (p.note ? '<p class="card-note">' + esc(p.note) + '</p>' : '') + (nextItem(p) ? '<p class="card-next"><span>Berikutnya</span>' + esc(nextItem(p)) + '</p>' : (q[1] ? '<p class="card-next done"><span>Semua langkah selesai</span></p>' : '')) + '</div><div class="card-bottom"><span class="progress-label"><b>' + q[0] + '</b><span> dari ' + q[1] + ' selesai</span></span><span class="progress-track"><i style="width:' + q[2] + '%"></i></span></div></button>';
 }
 function featHtml(p, reorderable) {
-  var q = prog(p), t = new Date(); t.setHours(0, 0, 0, 0);
-  var n = Math.round((new Date(p.start) - t) / 864e5), big, unit;
+  var q = prog(p), t = today();
+  var n = Math.round((pd(p.start) - t) / 864e5), big, unit;
   if (n > 0) { big = n; unit = 'hari lagi'; } else if (n === 0) { big = 'Hari'; unit = 'ini'; } else { big = n * -1 + 1; unit = 'hari berjalan'; }
   var drag = reorderable ? ' draggable="true" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-description="Seret untuk mengubah urutan. Gunakan Alt dan tombol panah atas atau bawah saat kartu fokus."' : '';
   return '<button class="home-plan feat"' + drag + ' data-a="open" data-p="' + p.id + '" data-style="' + esc(p.style || 'gradient') + '" style="' + cover(p) + '"><div class="fl"><span class="fnum">' + big + '</span><span class="funit">' + unit + '</span></div><div class="fr"><span class="em">' + esc(p.emoji) + '</span><h2>' + esc(p.title) + '</h2>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + '<p class="fprog">' + q[0] + ' dari ' + q[1] + ' selesai</p></div><div class="cring">' + ring(q[2], 64) + '</div>' + (reorderable ? '<span class="drag-hint" aria-hidden="true">⠿</span>' : '') + '</button>';
@@ -199,10 +225,14 @@ function styler(p) {
   STYLES.forEach(function (x) { h += '<button class="chip-btn" data-a="style" data-v="' + x[0] + '" aria-pressed="' + ((p.style || 'gradient') === x[0]) + '">' + x[1] + '</button>'; });
   h += '</div></div><div class="srow"><span class="slabel" id="sl-ico">Ikon</span><div class="emojis" role="group" aria-labelledby="sl-ico">';
   EMOJIS.forEach(function (e) { h += '<button class="eb' + (p.emoji === e ? ' on' : '') + '" data-a="emoji" data-v="' + e + '" aria-label="Ikon ' + e + '" aria-pressed="' + (p.emoji === e) + '">' + e + '</button>'; });
-  return h + '<input type="text" class="eb-in" data-f="emoji" value="' + esc(p.emoji) + '" maxlength="4" aria-label="Ikon sendiri"></div></div></section>';
+  return h + '<input type="text" class="eb-in" data-f="emoji" value="' + esc(p.emoji) + '" maxlength="16" aria-label="Ikon sendiri"></div></div></section>';
 }
 function nextItem(p) {
   for (var i = 0; i < p.sections.length; i++) for (var j = 0; j < p.sections[i].items.length; j++) if (!p.sections[i].items[j].d) return p.sections[i].items[j].x;
+  // Checklist beres: tampilkan kegiatan jadwal berikutnya yang belum dicentang.
+  for (var k = 0; k < p.days.length; k++) for (var m = 0; m < p.days[k].stops.length; m++) {
+    var s = p.days[k].stops[m]; if (!s.d) return (s.tm ? s.tm + ' · ' : '') + s.x;
+  }
   return '';
 }
 function dayHead(y) {
@@ -242,7 +272,7 @@ function lists(p) {
     s.items.forEach(function (i) {
       if (hideDone && !edit && i.d) return;
       h += '<li' + reorderAttrs('item', i.id, s.id) + (edit ? ' class="sortable-row"' : '') + '>' + reorderHandle('item ' + i.x) + (edit
-        ? '<div class="row"><input type="text" data-f="x" data-s="' + s.id + '" data-i="' + i.id + '" value="' + esc(i.x) + '"><button class="x" data-a="deli" data-s="' + s.id + '" data-i="' + i.id + '" aria-label="Hapus">×</button></div>'
+        ? '<div class="row"><div class="fields"><input type="text" data-f="x" data-s="' + s.id + '" data-i="' + i.id + '" value="' + esc(i.x) + '" aria-label="Nama item"><input type="text" class="note-in" data-f="n" data-s="' + s.id + '" data-i="' + i.id + '" value="' + esc(i.n) + '" placeholder="Catatan (opsional)" aria-label="Catatan untuk ' + esc(i.x) + '"></div><button class="x" data-a="deli" data-s="' + s.id + '" data-i="' + i.id + '" aria-label="Hapus">×</button></div>'
         : '<label><input type="checkbox" data-f="chk" data-s="' + s.id + '" data-i="' + i.id + '"' + (i.d ? ' checked' : '') + '><span>' + esc(i.x) + (i.n ? '<small class="nt">' + esc(i.n) + '</small>' : '') + '</span></label>') + '</li>';
     });
     h += '</ul>';
@@ -284,7 +314,8 @@ function plan(p) {
   if (edit) h += '<p class="reorder-help">Seret pegangan untuk mengurutkan bagian, hari, dan item. Dengan keyboard, fokuskan pegangan lalu tekan Alt + panah atas/bawah.</p>';
   if (tab === 'c' && !edit) h += '<div class="toolbar"><button class="chip-btn" data-a="hide" aria-pressed="' + hideDone + '">Sembunyikan yang selesai</button></div>';
   h += tab === 'c' ? lists(p) : days(p);
-  if (edit) h += '<button class="btn dng" data-a="delplan" style="margin-top:18px;width:100%">' + 'Hapus rencana ini' + '</button>';
+  if (edit) h += '<div class="tools plan-tools"><button class="btn" data-a="dupplan">Duplikat rencana</button><button class="btn" data-a="reset"' + (r[0] ? '' : ' disabled') + '>Kosongkan centang</button></div>' +
+    '<button class="btn dng" data-a="delplan" style="margin-top:10px;width:100%">Hapus rencana ini</button>';
   h += '<nav class="nav" aria-label="Navigasi rencana"><div>' +
     '<button class="tabbtn' + (tab === 'c' ? ' on' : '') + '" aria-pressed="' + (tab === 'c') + '" data-a="tab" data-v="c">' + IC.c + '<span>Checklist</span></button>' +
     '<button class="tabbtn' + (tab === 'j' ? ' on' : '') + '" aria-pressed="' + (tab === 'j') + '" data-a="tab" data-v="j">' + IC.j + '<span>Jadwal</span></button>' +
@@ -324,7 +355,7 @@ function reorderContent(type, parent, fromId, toId, after) {
 }
 function sheet() {
   var el = $('#sheet'); if (!panel) { el.innerHTML = ''; return; }
-  var h = '<div class="sheet" data-a="close"><div class="box" role="dialog" aria-modal="true" aria-labelledby="sh-t"><h2 id="sh-t">Sinkronisasi</h2><p role="status">Status: <b id="sh-st">' + LBL[st] + (st === 'err' ? ': ' + esc(serr) : '') + '</b></p><p>Data bersama dibaca dari <code>data.json</code> di GitHub. Perubahan disimpan ke repo, lalu bisa dibaca semua perangkat.</p><p>Masukkan kata sandi yang sama dengan nilai <code>SYNC_PASSWORD</code> di pengaturan Vercel:</p><form id="sync-form" autocomplete="on"><div class="row"><input type="password" name="syncpw" autocomplete="current-password" placeholder="' + (syncPassword ? 'Kata sandi tersimpan di perangkat ini' : 'Kata sandi sinkronisasi') + '"><button class="btn pri" type="submit">Simpan &amp; sinkron</button></div></form><p>Kata sandi hanya disimpan di perangkat ini, bukan di <code>config.js</code>.</p><div class="tools"><button class="btn" data-a="sync">Sinkron sekarang</button></div>';
+  var h = '<div class="sheet" data-a="close"><div class="box" role="dialog" aria-modal="true" aria-labelledby="sh-t"><h2 id="sh-t">Sinkronisasi</h2><p role="status">Status: <b id="sh-st">' + esc(stText()) + '</b></p><p>Data bersama dibaca dari <code>data.json</code> di GitHub. Perubahan disimpan ke repo, lalu bisa dibaca semua perangkat.</p><p>Masukkan kata sandi yang sama dengan nilai <code>SYNC_PASSWORD</code> di pengaturan Vercel:</p><form id="sync-form" autocomplete="on"><div class="row"><input type="password" name="syncpw" autocomplete="current-password" placeholder="' + (syncPassword ? 'Kata sandi tersimpan di perangkat ini' : 'Kata sandi sinkronisasi') + '"><button class="btn pri" type="submit">Simpan &amp; sinkron</button></div></form><p>Kata sandi hanya disimpan di perangkat ini, bukan di <code>config.js</code>.</p><div class="tools"><button class="btn" data-a="sync">Sinkron sekarang</button></div>';
   if (msg) h += '<div class="m">' + esc(msg) + '</div>';
   h += '<div class="tools"><button class="btn" data-a="exp">Ekspor JSON</button><button class="btn" data-a="imp">Impor JSON</button></div><button class="btn" data-a="close">Tutup</button></div></div>';
   el.innerHTML = h;
@@ -559,7 +590,9 @@ document.addEventListener('keydown', function (e) {
 
 /* ---------- aksi ---------- */
 function rm(arr, id, m, p) {
-  var k = arr.findIndex(function (x) { return x.id === id; }), o = arr.splice(k, 1)[0];
+  var k = arr.findIndex(function (x) { return x.id === id; });
+  if (k < 0) return render(); // sudah terhapus (mis. ketuk dua kali) — jangan hapus item terakhir
+  var o = arr.splice(k, 1)[0];
   touch(p); snack(m, function () { arr.splice(k, 0, o); touch(p); render(); }); render();
 }
 document.addEventListener('submit', function (e) {
@@ -584,7 +617,7 @@ document.addEventListener('click', function (e) {
   if (a === 'panel') { lastFocus = document.activeElement; panel = true; sheet(); var f0 = $('#sheet input'); if (f0) f0.focus(); return; }
   if (a === 'undo') { if (undo) { undo(); undo = null; $('#sn').style.display = 'none'; } return; }
   if (a === 'sync') { return sync(); }
-  if (a === 'exp') { var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); l.download = 'perencana-' + new Date().toISOString().slice(0, 10) + '.json'; l.click(); return; }
+  if (a === 'exp') { var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); l.download = 'perencana-' + ymd(new Date()) + '.json'; l.click(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 1000); return; }
   if (a === 'imp') { return $('#file').click(); }
   if (a === 'open') { cur = d.p; tab = 'c'; edit = false; sure = false; gotoTop = true; }
   else if (a === 'home') { cur = null; edit = false; }
@@ -605,8 +638,24 @@ document.addEventListener('click', function (e) {
   else if (a === 'dels') return rm(p.sections, d.s, 'Bagian dihapus', p);
   else if (a === 'addt') { var v3 = document.getElementById('t' + d.y).value.trim(); if (!v3) return; Yx(p, d.y).stops.push(item(v3, 1)); touch(p); render(); document.getElementById('t' + d.y).focus(); return; }
   else if (a === 'delt') return rm(Yx(p, d.y).stops, d.i, 'Kegiatan dihapus', p);
-  else if (a === 'addd') { var lst = p.days[p.days.length - 1], dt = lst && lst.date ? new Date(lst.date + 'T00:00') : new Date(p.start || Date.now()); if (lst) dt.setDate(dt.getDate() + 1); p.days.push({ id: uid(), date: dt.toISOString().slice(0, 10), t: 'Hari baru', stops: [] }); touch(p); }
+  else if (a === 'addd') { var lst = p.days[p.days.length - 1], dt = lst && lst.date ? pd(lst.date) : (p.start ? pd(p.start) : today()); if (lst) dt.setDate(dt.getDate() + 1); p.days.push({ id: uid(), date: ymd(dt), t: 'Hari baru', stops: [] }); touch(p); }
   else if (a === 'deld') return rm(p.days, d.y, 'Hari dihapus', p);
+  else if (a === 'dupplan') {
+    // Salinan dengan id baru di semua tingkat, supaya tidak bentrok saat sinkron.
+    var cp = clone(p); cp.id = uid(); cp.title = p.title + ' (salinan)'; cp.ord = Date.now();
+    cp.sections.forEach(function (s) { s.id = uid(); s.items.forEach(function (i) { i.id = uid(); }); });
+    cp.days.forEach(function (y) { y.id = uid(); y.stops.forEach(function (i) { i.id = uid(); }); });
+    S.plans.push(cp); touch(cp); cur = cp.id; gotoTop = true;
+    snack('Rencana diduplikat');
+  }
+  else if (a === 'reset') {
+    var was = [];
+    p.sections.forEach(function (s) { s.items.forEach(function (i) { if (i.d) { was.push(i); i.d = 0; } }); });
+    p.days.forEach(function (y) { y.stops.forEach(function (i) { if (i.d) { was.push(i); i.d = 0; } }); });
+    if (!was.length) return;
+    touch(p);
+    snack(was.length + ' centang dikosongkan', function () { was.forEach(function (i) { i.d = 1; }); touch(p); render(); });
+  }
   else if (a === 'delplan') {
     var gone = p, gi = S.plans.indexOf(p);
     S.plans.splice(gi, 1); S.del[p.id] = Date.now(); saveLocal(); later(); cur = null; edit = false;
@@ -619,8 +668,9 @@ document.addEventListener('change', function (e) {
   var t = e.target;
   if (t.id === 'file') {
     var f = t.files[0]; t.value = ''; if (!f) return;
-    f.text().then(function (x) {
-      var o = JSON.parse(x); if (!Array.isArray(o.plans)) throw 0;
+    // Terima ekspor biasa maupun salinan data.json terenkripsi.
+    f.text().then(function (x) { return open(JSON.parse(x)); }).then(function (o) {
+      if (!o || !Array.isArray(o.plans)) throw 0;
       var inc = o.plans.map(norm); inc.forEach(function (q) { q.u = Date.now(); });
       S = merge({ plans: inc, del: {} }, S); saveLocal(); later(); render(); snack(inc.length + ' rencana diimpor');
     }).catch(function () { snack('File tidak valid'); });
@@ -631,7 +681,13 @@ document.addEventListener('change', function (e) {
   var g = function (a) { return a.filter(function (x) { return x.id === id; })[0]; };
   if (f2 === 'chk') g(s.items).d = t.checked ? 1 : 0;
   else if (f2 === 'schk') g(y.stops).d = t.checked ? 1 : 0;
-  else if (f2 === 'x') g(s.items).x = v || g(s.items).x;
+  else if (f2 === 'x') g(s.items).x = v.trim() || g(s.items).x;
+  else if (f2 === 'n') g(s.items).n = v.trim();
+  else if (f2 === 'emoji') p.emoji = oneEmoji(v);
+  else if (f2 === 'start' || f2 === 'end') {
+    p[f2] = v;
+    if (p.start && p.end && p.end < p.start) { p.end = p.start; touch(p); render(); return snack('Tanggal selesai disamakan dengan tanggal mulai'); }
+  }
   else if (f2 === 'sx') g(y.stops).x = v || g(y.stops).x;
   else if (f2 === 'tm') g(y.stops).tm = v;
   else if (f2 === 'st') s.t = v || s.t;
@@ -649,7 +705,7 @@ document.addEventListener('toggle', function (e) {
   if (p && d.dataset && d.dataset.s) { var s = Sx(p, d.dataset.s); if (s && !!s.o !== d.open) { s.o = d.open; saveLocal(); } }
 }, true);
 function again() { if (!document.hidden) sync(); }
-setInterval(again, 20000); document.addEventListener('visibilitychange', again); window.addEventListener('focus', again);
+setInterval(again, 20000); document.addEventListener('visibilitychange', again); window.addEventListener('focus', again); window.addEventListener('online', again);
 
 /* ---------- mulai ---------- */
 (async function boot() {
@@ -659,5 +715,8 @@ setInterval(again, 20000); document.addEventListener('visibilitychange', again);
   S = { plans: ((d && d.plans) || []).map(norm), del: (d && d.del) || {} };
   render(); document.body.classList.add('intro'); setTimeout(function () { document.body.classList.remove('intro'); }, 1400);
   sync().then(function () { booting = false; render(); });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
 })();
 })();

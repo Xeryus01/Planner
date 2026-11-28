@@ -852,3 +852,12 @@ input[type=checkbox]:checked::after { width: 5px; height: 9px; margin: 3px 0 0 7
 .sortable-row > .row input { min-width: 0; }
 .day > header > .row { min-width: 0; flex: 1; }
 .day > header > .row input { min-width: 0; }
+
+/* ---------- v6: catatan item, alat rencana, status sinkron ---------- */
+.pill.ro, .pill.net { color: var(--warn); }
+.fields { display: grid; min-width: 0; flex: 1; gap: 6px; }
+.fields input { min-width: 0; }
+.fields .note-in { min-height: 38px; font-size: 14px; color: var(--warn); }
+.plan-tools { margin-top: 18px; }
+.btn:disabled { cursor: not-allowed; opacity: .5; }
+.btn:disabled:active { transform: none; }
