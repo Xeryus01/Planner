@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:00:00Z",
+  "title": "Design System: Perencana",
+  "extensions": {
+    "colorMeta": {
+      "wall": {
+        "role": "neutral",
+        "displayName": "Wall Grey",
+        "cssVar": "--wall",
+        "canonical": "oklch(92.4% 0.003 248)",
+        "dark": "#121315",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a7",
+          "#c8c9ca",
+          "#edeeef"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "cssVar": "--sheet",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "dark": "#1d1e21",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "sheet-2": {
+        "role": "neutral",
+        "displayName": "Under-Sheet",
+        "cssVar": "--sheet-2",
+        "canonical": "oklch(97.0% 0.002 248)",
+        "dark": "#25272b",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#414243",
+          "#606162",
+          "#818283",
+          "#a4a5a6",
+          "#c8c9ca",
+          "#eeeeef"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "cssVar": "--ink",
+        "canonical": "oklch(20.9% 0.004 264)",
+        "dark": "#f2f2ef",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414244",
+          "#606163",
+          "#818285",
+          "#a4a5a7",
+          "#c8c9cb",
+          "#eeeef0"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "cssVar": "--ink-2",
+        "canonical": "oklch(35.9% 0.010 261)",
+        "dark": "#d4d5d2",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#404246",
+          "#5e6166",
+          "#7f8288",
+          "#a2a5aa",
+          "#c7c9cd",
+          "#edeef2"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Pencil Grey",
+        "cssVar": "--muted",
+        "canonical": "oklch(48.4% 0.012 262)",
+        "dark": "#a7abb1",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232529",
+          "#3f4247",
+          "#5e6168",
+          "#7f8289",
+          "#a2a5ab",
+          "#c6c9ce",
+          "#eceef3"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "cssVar": "--line",
+        "canonical": "oklch(88.4% 0.006 255)",
+        "dark": "#313338",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeef0"
+        ]
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "Firm Hairline",
+        "cssVar": "--line-2",
+        "canonical": "oklch(79.7% 0.011 257)",
+        "dark": "#4a4d54",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232529",
+          "#3f4247",
+          "#5d6267",
+          "#7e8389",
+          "#a1a5ab",
+          "#c6c9ce",
+          "#eceff2"
+        ]
+      },
+      "calendar-red": {
+        "role": "primary",
+        "displayName": "Calendar Red",
+        "cssVar": "--red",
+        "canonical": "oklch(53.4% 0.203 29)",
+        "dark": "#ff6a5c",
+        "tonalRamp": [
+          "#290000",
+          "#530000",
+          "#820000",
+          "#b41912",
+          "#dc4739",
+          "#f97969",
+          "#ffa898",
+          "#ffd6c8"
+        ]
+      },
+      "red-soft": {
+        "role": "primary",
+        "displayName": "Red Tint",
+        "cssVar": "--red-soft",
+        "canonical": "oklch(94.8% 0.020 25)",
+        "dark": "#3a1d1a",
+        "tonalRamp": [
+          "#0f0a09",
+          "#2b2322",
+          "#4a3f3e",
+          "#6b5d5c",
+          "#8d7e7d",
+          "#afa2a0",
+          "#d1c6c5",
+          "#f5eceb"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Synced Green",
+        "cssVar": "--ok",
+        "canonical": "oklch(49.2% 0.114 153)",
+        "dark": "#5fd08a",
+        "tonalRamp": [
+          "#001102",
+          "#002f12",
+          "#0f4f2a",
+          "#277243",
+          "#4b9463",
+          "#79b68a",
+          "#a6d7b3",
+          "#d3fadd"
+        ]
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Offline Amber",
+        "cssVar": "--warn",
+        "canonical": "oklch(50.8% 0.108 73)",
+        "dark": "#f0b84a",
+        "tonalRamp": [
+          "#180600",
+          "#381e00",
+          "#5c3900",
+          "#83570c",
+          "#a67837",
+          "#c59d68",
+          "#e5c398",
+          "#ffeac8"
+        ]
+      },
+      "hole": {
+        "role": "neutral",
+        "displayName": "Punch Hole",
+        "cssVar": "--hole",
+        "canonical": "oklch(84.4% 0.008 261)",
+        "dark": "#0b0c0d",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242527",
+          "#404245",
+          "#5f6165",
+          "#808287",
+          "#a3a5a9",
+          "#c7c9cc",
+          "#edeef1"
+        ]
+      }
+    },
+    "planColors": {
+      "note": "User-chosen plan colours (user content); exposed as --c, used only in binding band, date-block band and progress fill.",
+      "values": {
+        "teal": "#0e7490",
+        "blue": "#2563eb",
+        "indigo": "#4f46e5",
+        "violet": "#7c3aed",
+        "fuchsia": "#c026d3",
+        "rose": "#e11d48",
+        "orange": "#ea580c",
+        "amber": "#d99a06",
+        "lime": "#65a30d",
+        "green": "#16a34a",
+        "emerald": "#059669",
+        "slate": "#475569"
+      },
+      "coverStyles": {
+        "gradient": "Pita: 24px band in plan colour (default)",
+        "solid": "Tebal: 40px band",
+        "stripe": "Garis: 28px sheet band between 4px plan-colour rules",
+        "aurora": "Polos: ink band, ink progress"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Countdown Numeral",
+        "purpose": "Featured sheet countdown; 88px on plan sheet, 64px in edit mode."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Home intro; plan h1 and dialog titles are smaller steps at width 84-86%."
+      },
+      "title": {
+        "displayName": "Sheet Title",
+        "purpose": "Plan titles on sheets; section heads 20-21px at width 88%."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and inputs at 16px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field and settings labels, status pill; tabs 13px."
+      },
+      "numeral": {
+        "displayName": "Narrow Numeral",
+        "purpose": "Date-block days, counts, fractions, tallies."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-shade",
+        "value": "0 1px 1px rgba(23,24,26,.06), 0 10px 24px -14px rgba(23,24,26,.38)",
+        "dark": "0 1px 1px rgba(0,0,0,.4), 0 12px 26px -14px rgba(0,0,0,.8)",
+        "purpose": "Calendar sheets hanging on the wall."
+      },
+      {
+        "name": "punch-hole",
+        "value": "inset 0 1.5px 1px rgba(0,0,0,.35)",
+        "purpose": "Binding-band holes."
+      },
+      {
+        "name": "snackbar-float",
+        "value": "0 10px 30px -12px rgba(0,0,0,.5)",
+        "purpose": "Transient snackbar only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-paper",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Sheet hover lift (.2s), progress fill (.35s)."
+      },
+      {
+        "name": "tear",
+        "value": "1.05s cubic-bezier(.55, 0, .7, .4) .45s forwards",
+        "purpose": "Once-a-day tear of yesterday's sheet: rotate to -14deg, drop 115%, fade. Skipped under prefers-reduced-motion."
+      },
+      {
+        "name": "check-pop",
+        "value": "transform .18s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Checkbox tick scale-in."
+      },
+      {
+        "name": "control",
+        "value": ".15s",
+        "purpose": "Button and checkbox colour transitions; press sinks 1px over .1s."
+      },
+      {
+        "name": "photo-fade",
+        "value": "opacity .3s",
+        "purpose": "Decrypted photo fade-in."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "plan-header-stack",
+        "value": "max-width: 380px"
+      },
+      {
+        "name": "sync-tools-stack",
+        "value": "max-width: 400px"
+      },
+      {
+        "name": "edit-pairs-stack",
+        "value": "max-width: 480px"
+      },
+      {
+        "name": "two-col-forms",
+        "value": "min-width: 520px"
+      },
+      {
+        "name": "dialog-centre",
+        "value": "min-width: 640px"
+      }
+    ],
+    "cssRootVars": ":host{--wall:#e4e6e8;--sheet:#fff;--sheet-2:#f4f5f6;--ink:#17181a;--ink-2:#3a3d42;--muted:#5b5f66;--line:#d6d9dd;--line-2:#b8bdc4;--red:#c81e16;--red-soft:#fbe9e7;--ok:#1d7340;--hole:#c9ccd1;--r:6px;}"
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled main action (Buat rencana, Tambah, Selesai).",
+      "html": "<button class=\"ds-btn ds-btn-pri\">Buat rencana</button>",
+      "css": ".ds-btn{display:inline-flex;min-height:46px;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:1px solid var(--line-2,#b8bdc4);border-radius:6px;background:var(--sheet,#fff);color:var(--ink,#17181a);font-family:Archivo,system-ui,sans-serif;font-size:16px;font-weight:650;cursor:pointer;transition:background-color .15s,transform .1s}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--ink,#17181a);outline-offset:2px}.ds-btn-pri{border-color:var(--ink,#17181a);background:var(--ink,#17181a);color:var(--sheet,#fff)}.ds-btn-pri:hover{background:var(--ink-2,#3a3d42)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered sheet-white button for secondary actions.",
+      "html": "<button class=\"ds-btn2\">Sembunyikan yang selesai</button>",
+      "css": ".ds-btn2{display:inline-flex;min-height:46px;align-items:center;padding:0 16px;border:1px solid var(--line-2,#b8bdc4);border-radius:6px;background:var(--sheet,#fff);color:var(--ink,#17181a);font-family:Archivo,system-ui,sans-serif;font-size:16px;font-weight:650;cursor:pointer;transition:background-color .15s,transform .1s}.ds-btn2:hover{background:var(--sheet-2,#f4f5f6)}.ds-btn2:active{transform:translateY(1px)}.ds-btn2:focus-visible{outline:2px solid var(--ink,#17181a);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action: red text, red-tinted border, red-soft hover.",
+      "html": "<button class=\"ds-dng\">Hapus foto</button>",
+      "css": ".ds-dng{display:inline-flex;min-height:46px;align-items:center;padding:0 16px;border:1px solid color-mix(in srgb,var(--red,#c81e16) 50%,var(--line,#d6d9dd));border-radius:6px;background:var(--sheet,#fff);color:var(--red,#c81e16);font-family:Archivo,system-ui,sans-serif;font-size:16px;font-weight:650;cursor:pointer}.ds-dng:hover{background:var(--red-soft,#fbe9e7)}.ds-dng:focus-visible{outline:2px solid var(--ink,#17181a);outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field; ink border and outline on focus, red caret.",
+      "html": "<label class=\"ds-fl\">Lokasi<input class=\"ds-in\" type=\"text\" value=\"RSIA Bunda Pangkalpinang\"></label>",
+      "css": ".ds-fl{display:grid;gap:5px;color:var(--muted,#5b5f66);font-family:Archivo,system-ui,sans-serif;font-size:14px;font-weight:600}.ds-in{min-height:46px;padding:10px 12px;border:1px solid var(--line-2,#b8bdc4);border-radius:6px;background:var(--sheet,#fff);color:var(--ink,#17181a);font:400 16px Archivo,system-ui,sans-serif;caret-color:var(--red,#c81e16)}.ds-in:hover{border-color:var(--ink-2,#3a3d42)}.ds-in:focus-visible{outline:2px solid var(--ink,#17181a);outline-offset:0;border-color:var(--ink,#17181a)}"
+    },
+    {
+      "name": "Calendar Sheet",
+      "kind": "card",
+      "refersTo": "",
+      "description": "Signature: featured plan as a tear-off calendar sheet with binding band, narrow countdown numeral, pasaran date, next step and progress.",
+      "html": "<button class=\"ds-cal\" style=\"--c:#059669\"><span class=\"ds-bind\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class=\"ds-pg\"><span class=\"ds-hd\">November 2026</span><span class=\"ds-num\">28</span><span class=\"ds-unit\">mulai hari ini</span><span class=\"ds-date\">Sabtu Wage, 28 November</span><span class=\"ds-t\">Ke rumah Alicha &amp; Ilona</span><span class=\"ds-next\"><b>Berikutnya</b> Periksa ke dokter kandungan</span><span class=\"ds-prog\"><span><b>2</b> dari 63 selesai</span><span class=\"ds-bar\"><i style=\"width:4%\"></i></span></span></span></button>",
+      "css": ".ds-cal{display:flex;width:320px;flex-direction:column;overflow:hidden;padding:0;border:0;border-radius:6px;background:#fff;color:#17181a;text-align:left;font-family:Archivo,system-ui,sans-serif;box-shadow:0 1px 1px rgba(23,24,26,.06),0 10px 24px -14px rgba(23,24,26,.38);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}.ds-cal:hover{transform:translateY(-2px)}.ds-cal:active{transform:translateY(1px)}.ds-cal:focus-visible{outline:2px solid #17181a;outline-offset:2px}.ds-bind{display:flex;height:24px;align-items:center;justify-content:space-evenly;background:var(--c)}.ds-bind i{width:9px;height:9px;border-radius:50%;background:#c9ccd1;box-shadow:inset 0 1.5px 1px rgba(0,0,0,.35)}.ds-pg{display:flex;flex-direction:column;padding:14px 20px 20px}.ds-hd{padding-bottom:6px;border-bottom:1px solid #d6d9dd;color:#3a3d42;font-size:15px;font-weight:650}.ds-num{margin:6px 0 0 -4px;font-size:128px;font-weight:800;font-stretch:62%;line-height:.84;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}.ds-unit{font-size:19px;font-weight:700;font-stretch:85%}.ds-date{color:#5b5f66;font-size:15px}.ds-t{margin-top:16px;font-size:23px;font-weight:750;font-stretch:90%;line-height:1.15}.ds-next{margin-top:14px;padding:10px 12px;border-radius:4px;background:#f4f5f6;font-size:15px}.ds-next b{margin-right:6px}.ds-prog{display:grid;gap:8px;margin-top:14px;color:#5b5f66;font-size:14px}.ds-prog b{color:#17181a;font-stretch:62%;font-weight:800}.ds-bar{display:block;height:5px;overflow:hidden;border-radius:3px;background:#d6d9dd}.ds-bar i{display:block;height:100%;border-radius:3px;background:var(--c)}"
+    },
+    {
+      "name": "Agenda Row with Date Block",
+      "kind": "custom",
+      "refersTo": "agenda-row",
+      "description": "Home agenda row: mini-calendar date block with pasaran, title + next step, narrow-numeral count.",
+      "html": "<button class=\"ds-ar\" style=\"--c:#2563eb\"><span class=\"ds-db\"><span class=\"ds-band\"></span><b>14</b><span>Min Kliwon</span></span><span class=\"ds-am\"><span class=\"ds-at\">🎂 Ulang tahun Ibu</span><span class=\"ds-as\">Pesan kue</span></span><span class=\"ds-ac\"><b>16</b> hari</span></button>",
+      "css": ".ds-ar{display:grid;width:340px;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:4px 14px;padding:12px 14px;border:1px solid #d6d9dd;border-radius:6px;background:#fff;color:#17181a;text-align:left;font-family:Archivo,system-ui,sans-serif;cursor:pointer}.ds-ar:hover{border-color:#b8bdc4}.ds-ar:active{transform:translateY(1px)}.ds-ar:focus-visible{outline:2px solid #17181a;outline-offset:2px}.ds-db{display:grid;width:52px;overflow:hidden;justify-items:center;border:1px solid #b8bdc4;border-radius:4px;line-height:1}.ds-band{width:100%;height:8px;background:var(--c)}.ds-db b{padding-top:4px;font-size:27px;font-weight:800;font-stretch:62%;color:#c81e16}.ds-db span:last-child{padding:2px 0 5px;color:#5b5f66;font-size:12px;font-weight:600}.ds-am{display:grid;min-width:0;gap:2px}.ds-at{font-size:17px;font-weight:700}.ds-as{color:#5b5f66;font-size:14px}.ds-ac{color:#5b5f66;font-size:15px}.ds-ac b{color:#17181a;font-size:22px;font-weight:800;font-stretch:62%}"
+    },
+    {
+      "name": "Checklist Item with Detail",
+      "kind": "custom",
+      "refersTo": "detail-button",
+      "description": "Checklist row: 24px checkbox, text with location/link marks, 44px detail button (bordered = has detail).",
+      "html": "<label class=\"ds-tick\"><input type=\"checkbox\"><span><span>Minta surat keterangan dokter</span><span class=\"ds-mk\"><span><svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></svg>Kantor Imigrasi</span></span></span><button class=\"ds-det\" aria-label=\"Detail (ada detail)\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 6.5h14M5 12h14M5 17.5h8\"/></svg></button></label>",
+      "css": ".ds-tick{display:flex;width:360px;align-items:flex-start;gap:14px;padding:13px 8px 13px 16px;background:#fff;color:#17181a;font-family:Archivo,system-ui,sans-serif;font-size:16px;cursor:pointer}.ds-tick:hover{background:#f4f5f6}.ds-tick>span{display:grid;flex:1;gap:2px}.ds-tick input{appearance:none;display:grid;width:24px;height:24px;flex:none;margin:0;place-items:center;border:2px solid #b8bdc4;border-radius:5px;background:#fff;cursor:pointer}.ds-tick input:checked{border-color:#17181a;background:#17181a}.ds-tick input:focus-visible{outline:2px solid #17181a;outline-offset:2px}.ds-mk{display:flex;gap:2px 12px;color:#5b5f66;font-size:13px}.ds-mk span{display:inline-flex;align-items:center;gap:4px}.ds-mk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}.ds-det{display:grid;width:44px;height:44px;flex:none;place-items:center;border:0;border-radius:6px;background:none;color:#17181a;box-shadow:inset 0 0 0 1px #b8bdc4;cursor:pointer}.ds-det:hover{background:#f4f5f6}.ds-det:focus-visible{outline:2px solid #17181a;outline-offset:2px}.ds-det svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}"
+    },
+    {
+      "name": "Link Preview Card",
+      "kind": "card",
+      "refersTo": "",
+      "description": "Server link preview in the detail dialog: image, title, two-line description, footer 'site · domain'. No eyebrow above the title.",
+      "html": "<a class=\"ds-lp\" href=\"#\"><span class=\"ds-lpi\"></span><span><b>Kamar Keluarga dekat MRT Tun Razak</b><span class=\"ds-lpd\">Dua kamar tidur, dapur kecil, lima menit jalan kaki ke stasiun.</span><small>Hotel Contoh · hotel-contoh.id</small></span></a>",
+      "css": ".ds-lp{display:grid;width:340px;grid-template-columns:88px minmax(0,1fr);overflow:hidden;border:1px solid #d6d9dd;border-radius:6px;background:#fff;color:#17181a;text-decoration:none;font-family:Archivo,system-ui,sans-serif;}.ds-lp:hover{border-color:#b8bdc4}.ds-lp:focus-visible{outline:2px solid #17181a;outline-offset:2px}.ds-lpi{min-height:88px;background:#f4f5f6}.ds-lp>span:last-child{display:grid;gap:2px;padding:10px 12px}.ds-lp b{font-size:15px;line-height:1.25}.ds-lpd{color:#3a3d42;font-size:14px}.ds-lp small{margin-top:2px;color:#5b5f66;font-size:13px}"
+    },
+    {
+      "name": "Bottom Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Plan-page nav: three 56px tabs, active has sheet-2 fill, hairline inset and red icon stroke.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-tab on\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 6.5h2l1.5 1.5L10 5.5\"/><path d=\"M13 7h7\"/><path d=\"M4 12.5h2l1.5 1.5 2.5-2.5\"/><path d=\"M13 13h7\"/><path d=\"M5 19h3M13 19h7\"/></svg>Checklist</button><button class=\"ds-tab\"><svg viewBox=\"0 0 24 24\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/></svg>Jadwal</button><button class=\"ds-tab\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/></svg>Ubah</button></nav>",
+      "css": ".ds-nav{display:grid;width:360px;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;border-top:1px solid #d6d9dd;background:#fff;font-family:Archivo,system-ui,sans-serif;}.ds-tab{display:grid;min-height:56px;place-items:center;align-content:center;gap:3px;border:0;border-radius:6px;background:none;color:#5b5f66;font-size:13px;font-weight:650;cursor:pointer}.ds-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-tab:hover{background:#f4f5f6;color:#17181a}.ds-tab:focus-visible{outline:2px solid #17181a;outline-offset:2px}.ds-tab.on{background:#f4f5f6;color:#17181a;box-shadow:inset 0 0 0 1px #b8bdc4}.ds-tab.on svg{stroke:#c81e16}"
+    },
+    {
+      "name": "Sync Status Pill",
+      "kind": "chip",
+      "refersTo": "",
+      "description": "Top-bar sync status: bordered 44px pill with a coloured state dot.",
+      "html": "<span class=\"ds-pill\">Tersinkron</span>",
+      "css": ".ds-pill{display:inline-flex;min-height:44px;align-items:center;gap:8px;padding:0 14px;border:1px solid #d6d9dd;border-radius:6px;background:#fff;color:#3a3d42;font-family:Archivo,system-ui,sans-serif;font-size:14px;font-weight:600}.ds-pill::before{content:'';width:8px;height:8px;border-radius:50%;background:#1d7340}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kalender Sobek",
+    "overview": "Every plan is a date being counted down to, so the app is a tear-off wall calendar hung on a grey wall: one white sheet per plan, a coloured binding band with punched holes across its top, and a huge, narrow, ink-black numeral that is the countdown. Once a day the sheet tears away to reveal the new number. Everything else (agenda rows, checklists, day schedules, dialogs) is cut from the same paper: white sheets, hairline rules, small square-ish corners, ink text.\n\nThe system is quiet and operational. It is used one-handed on a phone while packing or at the airport, so density is moderate, targets are at least 44px, and colour is rationed: calendar red for Minggu, today and the brand; each plan's own colour only on its binding band and progress bar; ink for every action. Dates speak the local calendar: every date the app stores carries the weekday and the Javanese pasaran (\"Sabtu Wage, 28 November\"). The world refuses the planner category's soft gradient cards, progress rings and glass.\n\nLight and dark follow `prefers-color-scheme`; dark mode is the same wall-and-sheet world at night (near-black wall, charcoal sheets, warm off-white ink, a lighter coral red).\n\nRecorded future options, not part of the system until built: stacked sheet edges under the calendar sheet at rest, a Hijri or daily line on the sheet, a two-column desktop layout, and rendering plan emoji with a bundled font instead of the OS font.",
+    "keyCharacteristics": [
+      "Wall-grey ground, white sheets, ink-black type; one red, used like a calendar uses it.",
+      "The countdown numeral at Archivo's narrowest width (62%), weight 800, tabular lining figures.",
+      "A plan's colour lives only in its binding band (with punched holes) and its progress bar.",
+      "Weekday + Javanese pasaran on every stored date.",
+      "6px corners, 1px hairlines, one soft sheet shadow; no rings, no glass, no gradients.",
+      "Signature: the once-a-day tear of the countdown sheet, skipped under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Binding Band Rule",
+        "body": "A plan's colour lives only in its binding band, its date-block band and its progress fill. Never tint a sheet, a title, a button or a background with it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Calendar Red Rule",
+        "body": "Red means what it means on a printed calendar: Sunday, today, the maker's mark, and danger. It is never a decorative accent and never a primary-button fill; primary actions are ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Narrow Numeral Rule",
+        "body": "Any number the user counts or reads as a date is set at width 62%, weight 800, tabular lining figures. Words never take the 62% width.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pasaran Rule",
+        "body": "Every date the app stores (plan start/end, featured sheet, Jadwal day headers, agenda date blocks) is written with weekday and Javanese pasaran: \"Sabtu Wage, 28 November\". A checklist section's \"Waktu\" label (\"s/d 20 Nov\", \"26-28 Nov\") is free text the user types and carries no pasaran, by intent.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Rule",
+        "body": "Only sheets that hang on the wall cast a shadow. Things on a sheet are separated by 1px hairlines and `sheet-2` recesses, never by shadows, rings or blur.",
+        "section": "elevation"
+      },
+      {
+        "name": "The tear",
+        "body": "When the countdown number has changed since the last visit, yesterday's sheet is overlaid and tears away once: 1.05s, `cubic-bezier(.55,0,.7,.4)`, 0.45s delay, pivoting from the top-left, rotating to -14deg and dropping out. It never runs on boot without a stored previous number, and is skipped entirely under `prefers-reduced-motion`.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** write every stored date with weekday + Javanese pasaran (\"Minggu Pahing, 6 Desember 2026\").",
+      "**Do** set counted numbers at Archivo width 62%, weight 800, tabular lining figures.",
+      "**Do** keep a plan's colour in its binding band, date-block band and progress fill only.",
+      "**Do** use red only for Minggu, today, the brand band, non-detail dialog bands and danger.",
+      "**Do** make primary actions ink-filled, 46px tall, with 6px corners.",
+      "**Do** separate things inside a sheet with 1px hairlines and `sheet-2` recesses; shadow only sheets that hang on the wall.",
+      "**Do** keep every touch target at 44px or larger, including detail buttons, handles and swatches.",
+      "**Do** skip the tear (and every animation) under `prefers-reduced-motion`.",
+      "**Do** draw UI icons as inline 24px stroke SVGs in `currentColor`."
+    ],
+    "donts": [
+      "**Don't** use progress rings, gradient cards, glassmorphism or blur; progress is a thin bar plus a fraction.",
+      "**Don't** tint sheets, titles or buttons with the plan colour.",
+      "**Don't** add pasaran to a section's free-text \"Waktu\" label; it is the user's own wording.",
+      "**Don't** put an eyebrow or kicker line above link-preview or sheet titles; source information goes in the footer.",
+      "**Don't** round sheet-level corners past 6px or use pill-shaped buttons.",
+      "**Don't** use emoji as UI icons; emoji belong to the plan as user content.",
+      "**Don't** fill primary buttons with red."
+    ]
+  }
+}
