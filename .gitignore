@@ -1,0 +1,5 @@
+# Impeccable: status lokal, tidak di-commit
+.impeccable/hook.cache.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/

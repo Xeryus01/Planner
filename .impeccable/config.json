@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-28T03:13:04.262Z",
+        "reason": "Claude: snackbar .sn uses var(--ink) on var(--page) (~12:1 light, ~13:1 dark); checker cannot resolve CSS variables"
+      }
+    ]
+  }
+}

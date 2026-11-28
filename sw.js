@@ -2,8 +2,8 @@
    Strategi network-first: versi terbaru selalu dipakai saat online, cache hanya cadangan.
    API (/api/) tidak pernah di-cache — data tetap dari localStorage + sinkronisasi. */
 'use strict';
-var CACHE = 'perencana-v1';
-var SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
+var CACHE = 'perencana-v2';
+var SHELL = ['./', 'index.html', 'style.css', 'app.js', 'fonts/archivo.woff2', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
